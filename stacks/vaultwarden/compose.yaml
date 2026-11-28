@@ -1,0 +1,20 @@
+name: vaultwarden
+
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    environment:
+      DOMAIN: https://${VAULTWARDEN_DOMAIN}
+      # Pon en false tras crear tu cuenta
+      SIGNUPS_ALLOWED: ${SIGNUPS_ALLOWED:-false}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+    volumes:
+      - ${DATA_DIR}/vaultwarden:/data
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

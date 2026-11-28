@@ -1,0 +1,93 @@
+---
+- name: Actualizar caché de apt
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Instalar paquetes base
+  ansible.builtin.apt:
+    name:
+      - curl
+      - git
+      - gnupg
+      - ca-certificates
+      - htop
+      - ncdu
+      - tmux
+      - vim
+      - ufw
+      - unattended-upgrades
+      - restic
+      - jq
+      - make
+    state: present
+
+- name: Hostname
+  ansible.builtin.hostname:
+    name: "{{ homelab_hostname }}"
+
+- name: Zona horaria
+  community.general.timezone:
+    name: "{{ homelab_timezone }}"
+
+- name: Actualizaciones de seguridad automáticas
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    mode: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+
+# La laptop actúa como servidor: ignorar la tapa y no suspender
+- name: Crear directorio de drop-ins de logind
+  ansible.builtin.file:
+    path: /etc/systemd/logind.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Ignorar cierre de tapa
+  ansible.builtin.copy:
+    dest: /etc/systemd/logind.conf.d/10-homelab-lid.conf
+    mode: "0644"
+    content: |
+      [Login]
+      HandleLidSwitch=ignore
+      HandleLidSwitchExternalPower=ignore
+      HandleLidSwitchDocked=ignore
+  notify: Reiniciar logind
+
+- name: Deshabilitar suspensión e hibernación
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    masked: true
+  loop:
+    - sleep.target
+    - suspend.target
+    - hibernate.target
+    - hybrid-sleep.target
+
+# Cortafuegos. OJO: Docker publica puertos saltándose ufw; por eso los servicios
+# privados se publican solo en la IP de Tailscale o en localhost (ver BIND_IP en cada stack).
+- name: ufw - política por defecto (entrada denegada)
+  community.general.ufw:
+    default: deny
+    direction: incoming
+  when: homelab_ufw_enabled
+
+- name: ufw - permitir SSH
+  community.general.ufw:
+    rule: allow
+    name: OpenSSH
+  when: homelab_ufw_enabled
+
+- name: ufw - permitir todo por la interfaz de Tailscale
+  community.general.ufw:
+    rule: allow
+    interface: tailscale0
+    direction: in
+  when: homelab_ufw_enabled
+
+- name: ufw - activar
+  community.general.ufw:
+    state: enabled
+  when: homelab_ufw_enabled

@@ -1,0 +1,10 @@
+[Unit]
+Description=Respaldo del homelab (restic)
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+User={{ homelab_user }}
+ExecStart={{ homelab_repo_dir }}/scripts/backup.sh
+Nice=10
+IOSchedulingClass=idle

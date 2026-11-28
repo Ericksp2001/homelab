@@ -1,0 +1,30 @@
+---
+# Usuario que usará Docker (por defecto, quien ejecuta ansible)
+homelab_user: "{{ lookup('env', 'USER') }}"
+homelab_hostname: server
+homelab_timezone: America/Guayaquil
+
+# Directorio del repo (para el timer de respaldos)
+homelab_repo_dir: "{{ (playbook_dir + '/..') | realpath }}"
+
+# Datos de los servicios (fuera del repo)
+homelab_data_dir: /srv/homelab
+
+# Subcarpetas de datos que deben existir
+homelab_data_subdirs:
+  - nextcloud/db
+  - nextcloud/html
+  - vaultwarden
+  - uptime-kuma
+  - adguard/work
+  - adguard/conf
+  - _dumps
+
+# Red Docker compartida con cloudflared
+homelab_docker_network: proxy
+
+# Respaldo diario (formato systemd OnCalendar)
+homelab_backup_schedule: "*-*-* 03:30:00"
+
+# Cortafuegos: SSH permitido desde cualquier lugar de la LAN; todo por tailscale0
+homelab_ufw_enabled: true

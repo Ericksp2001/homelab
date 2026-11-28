@@ -1,0 +1,18 @@
+name: uptime-kuma
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      # Solo accesible por Tailscale (BIND_IP = IP de tailscale0) o localhost
+      - "${BIND_IP:-127.0.0.1}:3001:3001"
+    volumes:
+      - ${DATA_DIR}/uptime-kuma:/app/data
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

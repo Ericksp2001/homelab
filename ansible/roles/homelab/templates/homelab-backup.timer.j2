@@ -1,0 +1,10 @@
+[Unit]
+Description=Respaldo diario del homelab
+
+[Timer]
+OnCalendar={{ homelab_backup_schedule }}
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

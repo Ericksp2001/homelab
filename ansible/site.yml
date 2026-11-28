@@ -1,0 +1,9 @@
+---
+- name: Configurar servidor homelab
+  hosts: homelab
+  become: true
+  roles:
+    - base
+    - docker
+    - tailscale
+    - homelab
